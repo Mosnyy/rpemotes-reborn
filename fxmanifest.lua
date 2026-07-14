@@ -9,7 +9,8 @@ provide "rpemotes"
 
 dependencies {
     '/server:6683',
-    '/onesync'
+    '/onesync',
+    'ox_lib'
 }
 
 ui_page 'client/NUI/index.html'
@@ -27,6 +28,8 @@ files {
 data_file 'CONDITIONAL_ANIMS_FILE' 'conditionalanims.meta'
 
 shared_scripts {
+    '@ox_lib/init.lua',
+
     'types.lua',
     'locale.lua',
     'config.lua',
@@ -65,6 +68,7 @@ client_scripts {
     'client/Walk.lua',
     'client/Placement.lua',
     'client/emojis.lua',
+    'client/OxEmoteMenu.lua'
 }
 
 data_file 'DLC_ITYP_REQUEST' 'stream/rpemotesreborn_props.ytyp'
