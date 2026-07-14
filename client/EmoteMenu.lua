@@ -965,12 +965,21 @@ function OpenEmoteMenu()
         if _menuPool:IsAnyMenuOpen() then
             _menuPool:CloseAllMenus()
         else
+            if hasClonedPed() then
+                ClosePedMenu()
+            end
+
+            TriggerEvent('rpemotes:client:openOxMenu')
+
+
+        --[[
             -- Clean up any existing preview before opening
             if hasClonedPed() then
                 ClosePedMenu()
             end
             mainMenu:Visible(true)
             processMenu()
+            --]]
         end
     end
 end
@@ -1378,3 +1387,9 @@ function ProcessEmoteMenu()
     end
     isMenuProcessing = false
 end
+
+-- WIJZIGINGEN NIEK
+
+AddEventHandler('rpemotes:client:selectEmote', function(emoteName, emoteType, textureVariation)
+    handleEmoteSelection(emoteName, emoteType, textureVariation)
+end)
