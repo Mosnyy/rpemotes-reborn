@@ -1,37 +1,9 @@
-local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTerm)
+local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTerm, page)
+    page = page or 1
+
+    local pageSize = 20
     local options = {}
-
-    options[#options + 1] = {
-        title = 'Zoeken',
-        description = searchTerm
-            and ('Huidige zoekterm: %s'):format(searchTerm)
-            or 'Zoek op naam of command',
-        icon = 'magnifying-glass',
-
-        onSelect = function()
-            local input = lib.inputDialog(('Zoeken in %s'):format(title), {
-                {
-                    type = 'input',
-                    label = 'Zoekterm',
-                    required = true
-                }
-            })
-
-            if not input then
-                return
-            end
-
-            local newSearchTerm = input[1]
-
-            openEmoteCategory(
-                menuId,
-                title,
-                wantedType,
-                emoteList,
-                newSearchTerm
-            )
-        end
-    }
+    local matchingEmotes = {}
 
     for emoteName, emoteData in pairs(emoteList) do
         local shouldAdd = emoteList ~= EmoteData
@@ -50,12 +22,80 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
         end
 
         if shouldAdd and matchesSearch then
-            local selectedName = emoteName
+            matchingEmotes[#matchingEmotes + 1] = {
+                name = emoteName,
+                data = emoteData
+            }
+        end
+    end
+
+    table.sort(matchingEmotes, function(a, b)
+        local titleA = tostring(a.data.label or a.name):lower()
+        local titleB = tostring(b.data.label or b.name):lower()
+
+        return titleA < titleB
+    end)
+
+    local totalItems = #matchingEmotes
+    local totalPages = math.max(1, math.ceil(totalItems / pageSize))
+
+    if page < 1 then
+        page = 1
+    elseif page > totalPages then
+        page = totalPages
+    end
+
+    local startIndex = ((page - 1) * pageSize) + 1
+    local endIndex = math.min(startIndex + pageSize - 1, totalItems)
+
+    options[#options + 1] = {
+        title = 'Zoeken',
+        description = searchTerm and searchTerm ~= ''
+            and ('Huidige zoekterm: %s'):format(searchTerm)
+            or 'Zoek op naam of command',
+        icon = 'magnifying-glass',
+
+        onSelect = function()
+            local input = lib.inputDialog(
+                ('Zoeken in %s'):format(title),
+                {
+                    {
+                        type = 'input',
+                        label = 'Zoekterm',
+                        description = 'Zoek op naam of command',
+                        required = true
+                    }
+                }
+            )
+
+            if not input then
+                return
+            end
+
+            local newSearchTerm = input[1]
+
+            openEmoteCategory(
+                menuId,
+                title,
+                wantedType,
+                emoteList,
+                newSearchTerm,
+                1
+            )
+        end
+    }
+
+    for index = startIndex, endIndex do
+        local emote = matchingEmotes[index]
+
+        if emote then
+            local selectedName = emote.name
             local selectedType = wantedType
+            local selectedData = emote.data
 
             options[#options + 1] = {
-                title = emoteData.label or emoteName,
-                description = ('/e %s'):format(emoteName),
+                title = selectedData.label or selectedName,
+                description = ('/e %s'):format(selectedName),
 
                 onSelect = function()
                     TriggerEvent(
@@ -66,28 +106,49 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
                 end
             }
         end
-
-        -- TIJDELIJK
-        if #options >= 21 then
-            break
-        end
     end
 
-    table.sort(options, function(a, b)
-        if a.title == 'Zoeken' then
-            return true
-        end
+    if page > 1 then
+        options[#options + 1] = {
+            title = 'Vorige pagina',
+            description = ('Pagina %d van %d'):format(page, totalPages),
+            icon = 'arrow-left',
 
-        if b.title == 'Zoeken' then
-            return false
-        end
+            onSelect = function()
+                openEmoteCategory(
+                    menuId,
+                    title,
+                    wantedType,
+                    emoteList,
+                    searchTerm,
+                    page - 1
+                )
+            end
+        }
+    end
 
-        return a.title:lower() < b.title:lower()
-    end)
+    if page < totalPages then
+        options[#options + 1] = {
+            title = 'Volgende pagina',
+            description = ('Pagina %d van %d'):format(page, totalPages),
+            icon = 'arrow-right',
+
+            onSelect = function()
+                openEmoteCategory(
+                    menuId,
+                    title,
+                    wantedType,
+                    emoteList,
+                    searchTerm,
+                    page + 1
+                )
+            end
+        }
+    end
 
     lib.registerContext({
         id = menuId,
-        title = title,
+        title = ('%s — %d/%d'):format(title, page, totalPages),
         menu = 'rpemotes_main',
         options = options
     })
