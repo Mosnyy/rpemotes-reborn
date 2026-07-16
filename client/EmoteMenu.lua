@@ -1391,5 +1391,23 @@ end
 -- WIJZIGINGEN NIEK
 
 AddEventHandler('rpemotes:client:selectEmote', function(emoteName, emoteType, textureVariation)
-    handleEmoteSelection(emoteName, emoteType, textureVariation)
+    if emoteType == EmoteType.WALKS then
+        WalkMenuStart(emoteName)
+        return
+    end
+
+    if emoteType == EmoteType.EXPRESSIONS then
+        EmoteMenuStart(
+            emoteName,
+            textureVariation,
+            EmoteType.EXPRESSIONS
+        )
+        return
+    end
+
+    handleEmoteSelection(
+        emoteName,
+        emoteType,
+        textureVariation
+    )
 end)
