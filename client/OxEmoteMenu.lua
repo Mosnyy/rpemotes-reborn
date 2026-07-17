@@ -241,6 +241,19 @@ local function openOxEmoteMenu()
                     )
                 end
             },
+            { -- NOG CHECK TOEVOEGEN
+                title = 'Dierenemotes',
+                description = 'Bekijk alle dierenemotes',
+                icon = 'paw',
+                onSelect = function()
+                    openEmoteCategory(
+                        'rpemotes_animal_emotes',
+                        'Dierenemotes',
+                        EmoteType.ANIMAL_EMOTES,
+                        EmoteData
+                    )
+                end
+            },
             {
                 title = 'Stop emote',
                 icon = 'stop',
