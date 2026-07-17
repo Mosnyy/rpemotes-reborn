@@ -6,9 +6,7 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
     local matchingEmotes = {}
 
     for emoteName, emoteData in pairs(emoteList) do
-        local shouldAdd = emoteList ~= EmoteData
-            or emoteData.emoteType == wantedType
-
+        local shouldAdd = emoteList ~= EmoteData or emoteData.emoteType == wantedType
         local matchesSearch = true
 
         if searchTerm and searchTerm ~= '' then
@@ -16,9 +14,7 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
             local loweredName = tostring(emoteName):lower()
             local loweredLabel = tostring(emoteData.label or ''):lower()
 
-            matchesSearch =
-                loweredName:find(loweredSearch, 1, true) ~= nil
-                or loweredLabel:find(loweredSearch, 1, true) ~= nil
+            matchesSearch = loweredName:find(loweredSearch, 1, true) ~= nil or loweredLabel:find(loweredSearch, 1, true) ~= nil
         end
 
         if shouldAdd and matchesSearch then
@@ -50,23 +46,17 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
 
     options[#options + 1] = {
         title = 'Zoeken',
-        description = searchTerm and searchTerm ~= ''
-            and ('Huidige zoekterm: %s'):format(searchTerm)
-            or 'Zoek op naam of command',
+        description = searchTerm and searchTerm ~= '' and ('Huidige zoekterm: %s'):format(searchTerm) or 'Zoek op naam of command',
         icon = 'magnifying-glass',
-
         onSelect = function()
-            local input = lib.inputDialog(
-                ('Zoeken in %s'):format(title),
+            local input = lib.inputDialog(('Zoeken in %s'):format(title), {
                 {
-                    {
-                        type = 'input',
-                        label = 'Zoekterm',
-                        description = 'Zoek op naam of command',
-                        required = true
-                    }
+                    type = 'input',
+                    label = 'Zoekterm',
+                    description = 'Zoek op naam of command',
+                    required = true
                 }
-            )
+            })
 
             if not input then
                 return
@@ -74,14 +64,7 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
 
             local newSearchTerm = input[1]
 
-            openEmoteCategory(
-                menuId,
-                title,
-                wantedType,
-                emoteList,
-                newSearchTerm,
-                1
-            )
+            openEmoteCategory(menuId, title, wantedType, emoteList, newSearchTerm, 1)
         end
     }
 
@@ -96,13 +79,8 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
             options[#options + 1] = {
                 title = selectedData.label or selectedName,
                 description = ('/e %s'):format(selectedName),
-
                 onSelect = function()
-                    TriggerEvent(
-                        'rpemotes:client:selectEmote',
-                        selectedName,
-                        selectedType
-                    )
+                    TriggerEvent('rpemotes:client:selectEmote', selectedName, selectedType)
                 end
             }
         end
@@ -113,16 +91,8 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
             title = 'Vorige pagina',
             description = ('Pagina %d van %d'):format(page, totalPages),
             icon = 'arrow-left',
-
             onSelect = function()
-                openEmoteCategory(
-                    menuId,
-                    title,
-                    wantedType,
-                    emoteList,
-                    searchTerm,
-                    page - 1
-                )
+                openEmoteCategory(menuId, title, wantedType, emoteList, searchTerm, page - 1)
             end
         }
     end
@@ -132,16 +102,8 @@ local function openEmoteCategory(menuId, title, wantedType, emoteList, searchTer
             title = 'Volgende pagina',
             description = ('Pagina %d van %d'):format(page, totalPages),
             icon = 'arrow-right',
-
             onSelect = function()
-                openEmoteCategory(
-                    menuId,
-                    title,
-                    wantedType,
-                    emoteList,
-                    searchTerm,
-                    page + 1
-                )
+                openEmoteCategory(menuId, title, wantedType, emoteList, searchTerm, page + 1)
             end
         }
     end
@@ -166,12 +128,7 @@ local function openOxEmoteMenu()
                 description = 'Bekijk normale emotes',
                 icon = 'person',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_normal_emotes',
-                        'Emotes',
-                        EmoteType.EMOTES,
-                        EmoteData
-                    )
+                    openEmoteCategory('rpemotes_normal_emotes', 'Emotes', EmoteType.EMOTES, EmoteData)
                 end
             },
             {
@@ -179,12 +136,7 @@ local function openOxEmoteMenu()
                 description = 'Bekijk dansjes',
                 icon = 'music',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_dances',
-                        'Dansjes',
-                        EmoteType.DANCES,
-                        EmoteData
-                    )
+                    openEmoteCategory('rpemotes_dances', 'Dansjes', EmoteType.DANCES, EmoteData)
                 end
             },
             {
@@ -192,12 +144,7 @@ local function openOxEmoteMenu()
                 description = 'Emotes met een andere speler',
                 icon = 'handshake',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_shared_emotes',
-                        'Gedeelde emotes',
-                        EmoteType.SHARED,
-                        SharedEmoteData
-                    )
+                    openEmoteCategory('rpemotes_shared_emotes', 'Gedeelde emotes', EmoteType.SHARED, SharedEmoteData)
                 end
             },
             {
@@ -205,40 +152,23 @@ local function openOxEmoteMenu()
                 description = 'Emotes met voorwerpen',
                 icon = 'box',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_prop_emotes',
-                        'Prop-emotes',
-                        EmoteType.PROP_EMOTES,
-                        EmoteData
-                    )
+                    openEmoteCategory('rpemotes_prop_emotes', 'Prop-emotes', EmoteType.PROP_EMOTES, EmoteData)
                 end
             },
-
             {
                 title = 'Gezichtsuitdrukkingen',
                 description = 'Verander je gezichtsuitdrukking',
                 icon = 'face-smile',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_expressions',
-                        'Gezichtsuitdrukkingen',
-                        EmoteType.EXPRESSIONS,
-                        ExpressionData
-                    )
+                    openEmoteCategory('rpemotes_expressions', 'Gezichtsuitdrukkingen', EmoteType.EXPRESSIONS, ExpressionData)
                 end
             },
-
             {
                 title = 'Loopstijlen',
                 description = 'Verander je loopstijl',
                 icon = 'person-walking',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_walkstyles',
-                        'Loopstijlen',
-                        EmoteType.WALKS,
-                        WalkData
-                    )
+                    openEmoteCategory('rpemotes_walkstyles', 'Loopstijlen', EmoteType.WALKS, WalkData)
                 end
             },
             { -- NOG CHECK TOEVOEGEN
@@ -246,12 +176,7 @@ local function openOxEmoteMenu()
                 description = 'Bekijk alle dierenemotes',
                 icon = 'paw',
                 onSelect = function()
-                    openEmoteCategory(
-                        'rpemotes_animal_emotes',
-                        'Dierenemotes',
-                        EmoteType.ANIMAL_EMOTES,
-                        EmoteData
-                    )
+                    openEmoteCategory('rpemotes_animal_emotes', 'Dierenemotes', EmoteType.ANIMAL_EMOTES, EmoteData)
                 end
             },
             {
